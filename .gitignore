@@ -1,0 +1,15 @@
+# Firebase deploy cache
+.firebase/
+*.log
+
+# Workshop notes and Office temp files (not part of the app)
+archive/
+~$*
+*.docx
+
+# Local / OS
+node_modules/
+.env
+.env.*
+.DS_Store
+Thumbs.db

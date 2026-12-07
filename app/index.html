@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1a73e8">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Leads">
+  <meta name="description" content="GITEX Lead Catcher — Mobile-first business card scanner for GITEX">
+  <title>GITEX Lead Catcher</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&family=DM+Sans:wght@300;400;500;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+  <div class="app-shell">
+    <!-- Frosted Sticky Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <img
+          src="brand/manaswa-logo.png"
+          alt="Manaswa"
+          class="brand-logo"
+          width="40"
+          height="40"
+        >
+        <div class="brand-text">
+          <h1 class="app-title">Lead Catcher</h1>
+          <span class="app-subtitle">GITEX 2026 · by Akanksha Swarnim</span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="header-settings-btn"
+        class="icon-btn"
+        aria-label="Open Settings (API key not saved)"
+        title="Settings"
+      >
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span id="api-status-dot" class="status-dot status-dot--missing" aria-hidden="true"></span>
+      </button>
+    </header>
+
+    <!-- Main Content Screens -->
+    <main class="app-main">
+      <!-- Persistent Demo Data Banner (shown when any demo leads/booths exist) -->
+      <div id="demo-data-banner" class="demo-banner" role="status" hidden>
+        <span class="demo-banner__text">
+          <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path>
+          </svg>
+          <span>Demo data loaded</span>
+        </span>
+        <button type="button" id="banner-clear-demo-btn" class="btn-text demo-banner__btn">
+          Clear demo data
+        </button>
+      </div>
+
+      <!-- Screen 1: Scan -->
+      <section
+        id="screen-scan"
+        class="screen screen--active"
+        role="tabpanel"
+        aria-labelledby="tab-scan"
+      >
+        <div id="api-warning-banner" class="card welcome-card" role="region" aria-label="Welcome">
+          <p class="welcome-card__title">
+            Welcome to GITEX Lead Catcher — paste your free Gemini API key to start
+          </p>
+          <p id="welcome-standalone-note" class="welcome-card__note" hidden>
+            Installed apps keep their own storage, so paste your key here even if you already added it in the browser.
+          </p>
+          <div class="welcome-card__actions">
+            <button type="button" id="banner-settings-btn" class="btn btn-primary btn-lg">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z"></path>
+                <circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle>
+              </svg>
+              <span>Add my key</span>
+            </button>
+            <button type="button" id="try-demo-btn" class="btn btn-secondary btn-lg">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="6 3 20 12 6 21 6 3"></polygon>
+              </svg>
+              <span>Try Demo</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card hero-card hero-card--deep-space">
+          <div class="hero-starfield" aria-hidden="true"></div>
+          <div class="hero-bokeh" aria-hidden="true">
+            <span class="hero-orb hero-orb--1"></span>
+            <span class="hero-orb hero-orb--2"></span>
+            <span class="hero-orb hero-orb--3"></span>
+            <span class="hero-orb hero-orb--4"></span>
+          </div>
+
+          <div class="hero-card__content">
+            <p id="scan-hero-greeting" class="hero-card__greeting">Good afternoon · 0 leads today</p>
+            <h2 id="scan-hero-title" class="hero-card__title">Every conversation, caught.</h2>
+            <p id="scan-hero-tagline" class="hero-card__tagline">my voice, my universe · by Akanksha Swarnim</p>
+
+            <div class="scan-actions">
+              <div class="scan-primary-grid">
+                <div class="scan-action-col">
+                  <label class="btn btn-hero-card btn-xl file-trigger" for="camera-input">
+                    <input
+                      type="file"
+                      id="camera-input"
+                      class="visually-hidden"
+                      accept="image/*"
+                      capture="environment"
+                    >
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                      <circle cx="12" cy="13" r="3"></circle>
+                    </svg>
+                    <span>Scan a Card</span>
+                  </label>
+                  <label class="hero-upload-link file-trigger" for="upload-input">
+                    <input
+                      type="file"
+                      id="upload-input"
+                      class="visually-hidden"
+                      accept="image/*"
+                    >
+                    <span>or upload a photo</span>
+                  </label>
+                </div>
+
+                <div class="scan-action-col">
+                  <label class="btn btn-hero-booth btn-xl file-trigger" for="booth-camera-input">
+                    <input
+                      type="file"
+                      id="booth-camera-input"
+                      class="visually-hidden"
+                      accept="image/*"
+                      capture="environment"
+                    >
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path>
+                      <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path>
+                      <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path>
+                      <path d="M10 6h4"></path>
+                      <path d="M10 10h4"></path>
+                      <path d="M10 14h4"></path>
+                      <path d="M10 18h4"></path>
+                    </svg>
+                    <span>Scan a Booth</span>
+                  </label>
+                  <label class="hero-upload-link file-trigger" for="booth-upload-input">
+                    <input
+                      type="file"
+                      id="booth-upload-input"
+                      class="visually-hidden"
+                      accept="image/*"
+                    >
+                    <span>or upload a photo</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="booth-demo-row">
+                <button type="button" id="booth-demo-btn" class="btn-text booth-demo-link">
+                  <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="6 3 20 12 6 21 6 3"></polygon>
+                  </svg>
+                  <span>Try Booth Scout demo</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scan Screen Lead Counters (3-tile row) -->
+        <div class="stats-row" aria-label="Captured leads summary">
+          <button type="button" id="stat-total-btn" class="stat-card">
+            <span class="stat-card__value" id="scan-total-leads">0</span>
+            <span class="stat-card__label">Total leads</span>
+          </button>
+
+          <button type="button" id="stat-hot-btn" class="stat-card stat-card--hot">
+            <span class="stat-card__value" id="scan-hot-leads">0</span>
+            <span class="stat-card__label">🔥 Hot</span>
+          </button>
+
+          <button type="button" id="stat-followed-btn" class="stat-card stat-card--followed">
+            <div class="stat-card__followed-top">
+              <span class="stat-card__value" id="scan-followed-pct">0%</span>
+              <svg class="stat-progress-ring" viewBox="0 0 36 36" aria-hidden="true">
+                <circle class="stat-progress-track" cx="18" cy="18" r="14"></circle>
+                <circle id="scan-followed-ring" class="stat-progress-fill" cx="18" cy="18" r="14" stroke-dasharray="87.96" stroke-dashoffset="87.96"></circle>
+              </svg>
+            </div>
+            <span class="stat-card__label">Followed up</span>
+          </button>
+        </div>
+
+        <!-- Recent Leads Row or Empty State -->
+        <div id="scan-recent-section" class="scan-recent-section">
+          <div class="section-header" id="scan-recent-header" hidden>
+            <h3 class="section-subtitle">Recent</h3>
+            <button type="button" id="scan-see-all-btn" class="btn-text">See all</button>
+          </div>
+
+          <div id="scan-recent-empty" class="card empty-state empty-state--scan">
+            <div class="empty-state__icon empty-state__icon--scan" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                <circle cx="12" cy="13" r="3"></circle>
+              </svg>
+            </div>
+            <p class="empty-state__title empty-state__title--sm">Your first lead is one scan away</p>
+            <p class="empty-state__desc empty-state__desc--scan">
+              Tap Scan a Card or Scan a Booth above to start catching GITEX connections.
+            </p>
+          </div>
+
+          <div id="scan-recent-list" class="recent-avatars-row" hidden></div>
+        </div>
+
+        <!-- Image preview + AI loading overlay -->
+        <div id="selected-file-card" class="card preview-card" hidden>
+          <div class="preview-card__header">
+            <span class="preview-card__title" id="preview-card-title">Card Preview</span>
+            <button type="button" id="clear-preview-btn" class="btn-text">Clear</button>
+          </div>
+          <div class="preview-stage">
+            <img id="selected-image-preview" class="preview-card__img" alt="Selected image preview">
+            <div id="scan-loading-overlay" class="loading-overlay" role="status" aria-live="polite" hidden>
+              <div class="spinner" aria-hidden="true"></div>
+              <p id="scan-loading-text" class="loading-overlay__text">Reading card with Gemini AI…</p>
+            </div>
+          </div>
+          <p id="selected-file-name" class="preview-card__meta"></p>
+        </div>
+
+        <!-- Booths Visited Horizontal Row -->
+        <div id="booths-visited-section" class="booths-visited-section" hidden>
+          <div class="section-header">
+            <h3 class="section-subtitle">Booths visited</h3>
+            <span class="count-pill" id="booths-count-pill">0 saved</span>
+          </div>
+          <ul id="booths-visited-list" class="booths-scroll-row"></ul>
+        </div>
+      </section>
+
+      <!-- Screen: Booth Scout Briefing -->
+      <section
+        id="screen-booth"
+        class="screen"
+        aria-label="Booth Scout Briefing"
+        hidden
+      >
+        <div class="section-header">
+          <button type="button" id="booth-back-btn" class="btn-back" aria-label="Back">
+            ← Scan
+          </button>
+          <span id="booth-live-badge" class="key-badge key-badge--saved" hidden>Live Search</span>
+        </div>
+
+        <div class="card booth-identity-card">
+          <div class="booth-identity-top">
+            <img id="booth-thumbnail" class="review-thumbnail" alt="Booth photo thumbnail" hidden>
+            <div class="booth-identity-fields">
+              <label class="field-label" for="booth-company-input">Company Name</label>
+              <div class="input-group">
+                <input
+                  type="text"
+                  id="booth-company-input"
+                  class="text-input"
+                  placeholder="Correct company name if needed"
+                >
+                <button type="button" id="booth-refresh-btn" class="btn btn-primary booth-refresh-btn">
+                  <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+                    <path d="M21 3v5h-5"></path>
+                  </svg>
+                  <span>Brief</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="booth-meta-chips" class="booth-meta-chips"></div>
+          <p id="booth-banner-summary" class="booth-banner-summary" hidden></p>
+        </div>
+
+        <div class="card booth-briefing-card">
+          <div class="booth-briefing-header">
+            <h2 class="booth-briefing-title">30-Second Briefing</h2>
+            <button type="button" id="booth-delete-btn" class="btn-text booth-delete-link">
+              <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18"></path>
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+              </svg>
+              <span>Delete</span>
+            </button>
+          </div>
+
+          <div id="booth-briefing-loading" class="ask-loading" role="status" aria-live="polite" hidden>
+            <div class="spinner spinner--sm" aria-hidden="true"></div>
+            <span>Researching booth with Google Search…</span>
+          </div>
+
+          <div id="booth-briefing-body" class="booth-briefing-body"></div>
+
+          <div id="booth-sources-section" class="booth-sources-section" hidden>
+            <span class="field-label">Sources</span>
+            <ul id="booth-sources-list" class="booth-sources-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen: Review Lead (opened after Gemini extraction) -->
+      <section
+        id="screen-review"
+        class="screen"
+        aria-label="Review Lead"
+        hidden
+      >
+        <div class="section-header">
+          <div class="review-header-left">
+            <button type="button" id="review-back-btn" class="btn-back" aria-label="Back to Scan">
+              ← Scan
+            </button>
+            <h2 class="section-title">Review Lead</h2>
+          </div>
+          <span class="count-pill" id="review-lang-pill">Detected</span>
+        </div>
+
+        <div class="card review-summary-card">
+          <img id="review-thumbnail" class="review-thumbnail" alt="Scanned business card thumbnail">
+          <div class="review-summary-info">
+            <strong class="review-summary-title">Extracted Card Details</strong>
+            <span class="review-summary-hint">Verify and edit any field below before saving.</span>
+          </div>
+        </div>
+
+        <form id="review-lead-form" class="card review-form" novalidate>
+          <!-- Highlighted Priority Selector -->
+          <div class="form-field">
+            <span class="field-label">Lead Priority</span>
+            <div class="priority-group" role="radiogroup" aria-label="Lead Priority">
+              <button type="button" class="priority-pill priority-pill--hot" data-priority="hot" aria-pressed="false">
+                🔥 Hot
+              </button>
+              <button type="button" class="priority-pill priority-pill--warm priority-pill--active" data-priority="warm" aria-pressed="true">
+                ☀️ Warm
+              </button>
+              <button type="button" class="priority-pill priority-pill--cold" data-priority="cold" aria-pressed="false">
+                ❄️ Cold
+              </button>
+            </div>
+            <p id="tag-reason-hint" class="tag-reason-hint" hidden></p>
+          </div>
+
+          <!-- Quick-Tap Context Chips + Custom Tags -->
+          <div class="form-field">
+            <span class="field-label">Quick Context &amp; Tags</span>
+            <div id="context-chips-group" class="context-chips-group" role="group" aria-label="Quick Context Chips">
+              <button type="button" class="context-chip" data-chip="Main Stage" aria-pressed="false">Main Stage</button>
+              <button type="button" class="context-chip" data-chip="Requested Demo" aria-pressed="false">Requested Demo</button>
+              <button type="button" class="context-chip" data-chip="Decision Maker" aria-pressed="false">Decision Maker</button>
+              <button type="button" class="context-chip" data-chip="Send Deck" aria-pressed="false">Send Deck</button>
+              <button type="button" class="context-chip" data-chip="Partner" aria-pressed="false">Partner</button>
+              <button type="button" class="context-chip" data-chip="Investor" aria-pressed="false">Investor</button>
+              <button type="button" class="context-chip" data-chip="Hiring" aria-pressed="false">Hiring</button>
+              <button type="button" id="add-custom-tag-btn" class="context-chip context-chip--add">+ Tag</button>
+            </div>
+            <div id="custom-tag-inline" class="custom-tag-inline" hidden>
+              <input
+                type="text"
+                id="custom-tag-input"
+                class="text-input custom-tag-input"
+                placeholder="e.g., Fintech, Hall 5, Day 2"
+                maxlength="32"
+              >
+              <button type="button" id="save-custom-tag-btn" class="btn btn-primary custom-tag-btn">Add</button>
+              <button type="button" id="cancel-custom-tag-btn" class="btn-text">Cancel</button>
+            </div>
+          </div>
+
+          <!-- Highlighted Notes Textarea + Voice Debrief -->
+          <div class="notes-highlight-box">
+            <div class="notes-header-row">
+              <label class="field-label notes-highlight-label" for="lead-notes">
+                📍 Where we met / Notes
+              </label>
+              <button
+                type="button"
+                id="voice-debrief-btn"
+                class="voice-btn"
+                aria-pressed="false"
+              >
+                <span id="voice-btn-dot" class="voice-btn__dot" hidden></span>
+                <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                  <line x1="12" x2="12" y1="19" y2="22"></line>
+                </svg>
+                <span id="voice-btn-label">Voice Debrief · inspired by Manaswa</span>
+                <span id="voice-timer" class="voice-btn__timer" hidden>0:00</span>
+              </button>
+            </div>
+            <p id="voice-status-text" class="voice-status-text" role="status" aria-live="polite" hidden></p>
+            <textarea
+              id="lead-notes"
+              name="notes"
+              class="text-input text-area"
+              rows="3"
+              placeholder="e.g., Hall 4 Booth B12 — interested in AI analytics demo next week"
+            ></textarea>
+            <div class="followup-grid">
+              <div class="form-field">
+                <label class="field-label" for="lead-next-step">Next Step</label>
+                <input type="text" id="lead-next-step" name="nextStep" class="text-input" placeholder="e.g., Send pricing deck">
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="lead-follow-up-date">Follow-up Date</label>
+                <input type="date" id="lead-follow-up-date" name="followUpDate" class="text-input">
+              </div>
+            </div>
+          </div>
+
+          <!-- Memory Photos (Device-Only) -->
+          <div class="memories-box">
+            <div class="memories-header-row">
+              <div class="memories-title-wrap">
+                <span class="field-label">Memories</span>
+                <span id="review-memories-count" class="memories-count">0/3</span>
+              </div>
+              <button type="button" id="review-add-memory-btn" class="btn btn-secondary memory-add-btn">
+                <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                  <circle cx="12" cy="13" r="3"></circle>
+                </svg>
+                <span>Add memory</span>
+              </button>
+            </div>
+            <p class="memories-privacy-note">Ask before taking someone's photo. Stays on this device only.</p>
+            <div id="review-memories-grid" class="memories-grid" hidden></div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="field-label" for="lead-name">Full Name</label>
+              <input type="text" id="lead-name" name="name" class="text-input" placeholder="e.g., Sara Al Mansoori">
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="lead-name-arabic">Arabic Name</label>
+              <input type="text" id="lead-name-arabic" name="nameArabic" class="text-input" dir="auto" placeholder="الاسم بالعربية (إن وجد)">
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="lead-job-title">Job Title</label>
+              <input type="text" id="lead-job-title" name="jobTitle" class="text-input" placeholder="e.g., Head of Innovation">
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="lead-company">Company</label>
+              <input type="text" id="lead-company" name="company" class="text-input" placeholder="e.g., Future Tech LLC">
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="lead-phone">Phone</label>
+              <input type="tel" id="lead-phone" name="phone" class="text-input" placeholder="+971 50 123 4567">
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="lead-email">Email</label>
+              <input type="email" id="lead-email" name="email" class="text-input" placeholder="name@company.com">
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="lead-website">Website</label>
+              <input type="url" id="lead-website" name="website" class="text-input" placeholder="https://example.com">
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="lead-linkedin">LinkedIn</label>
+              <input type="text" id="lead-linkedin" name="linkedin" class="text-input" placeholder="linkedin.com/in/username">
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="lead-address">Address</label>
+              <input type="text" id="lead-address" name="address" class="text-input" placeholder="Office, City, Country">
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="lead-language">Card Language</label>
+              <input type="text" id="lead-language" name="language" class="text-input" placeholder="English / Arabic / Bilingual">
+            </div>
+          </div>
+
+          <div class="review-actions">
+            <button type="submit" class="btn btn-primary btn-lg">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path>
+                <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path>
+                <path d="M7 3v4a1 1 0 0 0 1 1h7"></path>
+              </svg>
+              <span>Save Lead</span>
+            </button>
+            <button type="button" id="review-rescan-btn" class="btn btn-secondary btn-lg">
+              Scan Another
+            </button>
+          </div>
+        </form>
+
+        <div class="manaswa-inline-footer">
+          <button type="button" class="manaswa-link" data-manaswa-open>
+            What is Manaswa? ✨
+          </button>
+        </div>
+      </section>
+
+      <!-- Screen 2: My Leads -->
+      <section
+        id="screen-leads"
+        class="screen"
+        role="tabpanel"
+        aria-labelledby="tab-leads"
+        hidden
+      >
+        <div class="section-header">
+          <h2 class="section-title">My Leads</h2>
+          <span class="count-pill" id="leads-count-pill">0 saved</span>
+        </div>
+
+        <div id="leads-controls" class="leads-controls" hidden>
+          <!-- AI Ask Bar & Quick Actions -->
+          <div class="card ask-panel">
+            <form id="ask-leads-form" class="ask-bar" novalidate>
+              <input
+                type="text"
+                id="ask-leads-input"
+                class="text-input ask-input"
+                placeholder="Ask about your leads… e.g. fintech from Riyadh?"
+                aria-label="Ask Gemini about your leads"
+              >
+              <button type="submit" id="ask-leads-submit" class="btn btn-primary ask-submit-btn">
+                <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path>
+                </svg>
+                <span>Ask</span>
+              </button>
+            </form>
+
+            <div class="ask-quick-actions">
+              <button type="button" id="hit-list-btn" class="btn btn-secondary ask-action-btn">
+                <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 5h.01"></path>
+                  <path d="M3 12h.01"></path>
+                  <path d="M3 19h.01"></path>
+                  <path d="M8 5h13"></path>
+                  <path d="M8 12h13"></path>
+                  <path d="M8 19h13"></path>
+                </svg>
+                <span>Today's Hit List</span>
+              </button>
+              <button type="button" id="event-summary-btn" class="btn btn-secondary ask-action-btn">
+                <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" x2="18" y1="20" y2="10"></line>
+                  <line x1="12" x2="12" y1="20" y2="4"></line>
+                  <line x1="6" x2="6" y1="20" y2="14"></line>
+                </svg>
+                <span>Event Summary</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="ask-results-card" class="card ask-results-card" hidden>
+            <div class="ask-results-header">
+              <h3 id="ask-results-title" class="ask-results-title">AI Assistant</h3>
+              <button type="button" id="ask-close-btn" class="btn-text">Dismiss</button>
+            </div>
+
+            <div id="ask-loading" class="ask-loading" role="status" aria-live="polite" hidden>
+              <div class="spinner spinner--sm" aria-hidden="true"></div>
+              <span id="ask-loading-text">Thinking with Gemini…</span>
+            </div>
+
+            <p id="ask-answer-text" class="ask-answer-text" hidden></p>
+
+            <div id="ask-summary-box" class="ask-summary-box" hidden>
+              <pre id="ask-summary-text" class="ask-summary-text"></pre>
+              <button type="button" id="ask-copy-btn" class="btn btn-primary btn-lg">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                </svg>
+                <span>Copy Summary</span>
+              </button>
+            </div>
+
+            <ul id="ask-results-list" class="leads-list" hidden></ul>
+
+            <div id="ask-intros-section" class="ask-intros-section" hidden>
+              <h4 class="ask-subsection-title">🤝 Intro Opportunities</h4>
+              <div id="ask-intros-list" class="ask-intros-list"></div>
+            </div>
+          </div>
+
+          <div class="search-box">
+            <svg class="search-box__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="leads-search-input"
+              class="text-input search-input"
+              placeholder="Search name, company, title, email, phone, tags, notes…"
+              aria-label="Search saved leads"
+            >
+          </div>
+
+          <div class="filter-pills" role="group" aria-label="Filter leads by priority">
+            <button type="button" class="filter-pill filter-pill--active" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-pill" data-filter="hot" aria-pressed="false">🔥 Hot</button>
+            <button type="button" class="filter-pill" data-filter="warm" aria-pressed="false">☀️ Warm</button>
+            <button type="button" class="filter-pill" data-filter="cold" aria-pressed="false">❄️ Cold</button>
+          </div>
+
+          <div id="leads-tag-filter-row" class="tag-filter-row" role="group" aria-label="Filter leads by tag" hidden></div>
+        </div>
+
+        <div id="leads-empty-state" class="card empty-state">
+          <div class="empty-state__icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <h3 class="empty-state__title">No leads captured yet</h3>
+          <p class="empty-state__desc">
+            Business cards you scan at GITEX will appear here for quick follow-up and export.
+          </p>
+          <button type="button" id="empty-scan-btn" class="btn btn-primary btn-lg">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+              <circle cx="12" cy="13" r="3"></circle>
+            </svg>
+            <span>Scan Your First Card</span>
+          </button>
+        </div>
+
+        <div id="leads-no-matches" class="card empty-state empty-state--compact" hidden>
+          <p class="empty-state__desc">No leads match your current search or filter.</p>
+          <button type="button" id="reset-filters-btn" class="btn btn-secondary btn-lg">
+            Reset Filters
+          </button>
+        </div>
+
+        <ul id="leads-list" class="leads-list" hidden></ul>
+      </section>
+
+      <!-- Screen: Lead Detail -->
+      <section
+        id="screen-detail"
+        class="screen"
+        aria-label="Lead Details"
+        hidden
+      >
+        <div class="section-header">
+          <button type="button" id="detail-back-btn" class="btn-back" aria-label="Back to My Leads">
+            ← My Leads
+          </button>
+          <span id="detail-priority-badge" class="priority-badge priority-badge--warm">☀️ Warm</span>
+        </div>
+
+        <div class="card detail-hero-card">
+          <div class="detail-hero-top">
+            <img id="detail-thumbnail" class="detail-thumbnail" alt="Business card thumbnail" hidden>
+            <div class="detail-identity">
+              <h2 id="detail-name" class="detail-name"></h2>
+              <p id="detail-name-arabic" class="detail-name-arabic" dir="auto" hidden></p>
+              <p id="detail-role" class="detail-role" hidden></p>
+              <p id="detail-meta" class="detail-meta"></p>
+            </div>
+          </div>
+
+          <div id="detail-followup-log-badge" class="detail-followup-status" hidden></div>
+
+          <button type="button" id="detail-followup-btn" class="btn btn-primary btn-lg">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"></path>
+              <path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"></path>
+            </svg>
+            <span>Write AI Follow-up</span>
+          </button>
+
+          <button type="button" id="detail-vcf-btn" class="btn btn-secondary btn-lg">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <line x1="19" x2="19" y1="8" y2="14"></line>
+              <line x1="22" x2="16" y1="11" y2="11"></line>
+            </svg>
+            <span>Add to Phone Contacts (.vcf)</span>
+          </button>
+
+          <div class="detail-actions">
+            <button type="button" id="detail-edit-btn" class="btn btn-secondary btn-lg">
+              <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+              </svg>
+              <span>Edit</span>
+            </button>
+            <button type="button" id="detail-delete-btn" class="btn btn-danger-outline btn-lg">
+              <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18"></path>
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+              </svg>
+              <span>Delete</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="notes-highlight-box">
+          <span class="field-label notes-highlight-label">📍 Where we met / Notes</span>
+          <div id="detail-chips" class="detail-chips" hidden></div>
+          <p id="detail-notes" class="detail-notes-text"></p>
+          <div id="detail-followup" class="detail-followup" hidden>
+            <div id="detail-next-step-row" class="detail-followup__row" hidden>
+              <span class="detail-followup__label">Next step:</span>
+              <span id="detail-next-step" class="detail-followup__value"></span>
+            </div>
+            <div id="detail-follow-up-date-row" class="detail-followup__row" hidden>
+              <span class="detail-followup__label">Follow-up date:</span>
+              <span id="detail-follow-up-date" class="detail-followup__value"></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="detail-booth-card" class="card detail-booth-card" hidden>
+          <div class="detail-booth-header">
+            <span class="detail-booth-title">📎 Booth briefing</span>
+            <button type="button" id="detail-booth-open-btn" class="btn-text">Open Briefing →</button>
+          </div>
+          <p id="detail-booth-preview" class="detail-booth-preview"></p>
+        </div>
+
+        <!-- Lead Detail Memories Gallery -->
+        <div id="detail-memories-card" class="card memories-box">
+          <div class="memories-header-row">
+            <div class="memories-title-wrap">
+              <h3 class="detail-section-title">Memories</h3>
+              <span id="detail-memories-count" class="memories-count">0/3</span>
+            </div>
+            <button type="button" id="detail-add-memory-btn" class="btn btn-secondary memory-add-btn">
+              <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                <circle cx="12" cy="13" r="3"></circle>
+              </svg>
+              <span>Add memory</span>
+            </button>
+          </div>
+          <p class="memories-privacy-note">Ask before taking someone's photo. Stays on this device only.</p>
+          <div id="detail-memories-grid" class="memories-grid" hidden></div>
+        </div>
+
+        <div class="card detail-contact-card">
+          <h3 class="detail-section-title">Contact Details</h3>
+          <dl id="detail-fields" class="detail-fields"></dl>
+        </div>
+
+        <div class="card detail-linkedin-card">
+          <h3 class="detail-section-title">LinkedIn Status</h3>
+          <div class="segmented-group" id="detail-linkedin-status-group" role="group" aria-label="LinkedIn Status">
+            <button type="button" class="segment-pill segment-pill--active" data-linkedin-status="" aria-pressed="true">
+              Not Sent
+            </button>
+            <button type="button" class="segment-pill" data-linkedin-status="invite sent" aria-pressed="false">
+              Invite Sent
+            </button>
+            <button type="button" class="segment-pill" data-linkedin-status="connected" aria-pressed="false">
+              Connected
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen: Follow-up Writer -->
+      <section
+        id="screen-followup"
+        class="screen"
+        aria-label="Write AI Follow-up"
+        hidden
+      >
+        <div class="section-header">
+          <div class="review-header-left">
+            <button type="button" id="followup-back-btn" class="btn-back" aria-label="Back to Lead Details">
+              ← Lead
+            </button>
+            <h2 class="section-title">AI Follow-up</h2>
+          </div>
+          <span class="count-pill" id="followup-lead-pill">Lead</span>
+        </div>
+
+        <div class="card followup-card">
+          <div class="form-field">
+            <span class="field-label">Channel</span>
+            <div class="segmented-group" role="group" aria-label="Follow-up Channel">
+              <button type="button" class="segment-pill segment-pill--active" data-channel="whatsapp" aria-pressed="true">
+                <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path>
+                </svg>
+                <span>WhatsApp</span>
+              </button>
+              <button type="button" class="segment-pill" data-channel="email" aria-pressed="false">
+                <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
+                <span>Email</span>
+              </button>
+              <button type="button" class="segment-pill" data-channel="linkedin" aria-pressed="false">
+                <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+                <span>LinkedIn</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <span class="field-label">Tone</span>
+            <div class="segmented-group" role="group" aria-label="Follow-up Tone">
+              <button type="button" class="segment-pill segment-pill--active" data-tone="friendly" aria-pressed="true">
+                Friendly
+              </button>
+              <button type="button" class="segment-pill" data-tone="professional" aria-pressed="false">
+                Professional
+              </button>
+              <button type="button" class="segment-pill" data-tone="short" aria-pressed="false">
+                Short
+              </button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <span class="field-label">Language</span>
+            <div class="segmented-group" role="group" aria-label="Follow-up Language">
+              <button type="button" class="segment-pill segment-pill--active" data-followup-lang="english" aria-pressed="true">
+                English
+              </button>
+              <button type="button" class="segment-pill" data-followup-lang="arabic" aria-pressed="false">
+                العربية
+              </button>
+              <button type="button" class="segment-pill" data-followup-lang="both" aria-pressed="false" title="English then Arabic">
+                Both
+              </button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <span class="field-label">What to say (optional goals)</span>
+            <div class="chips-group" id="followup-goals-group" role="group" aria-label="Follow-up goals">
+              <button type="button" class="context-chip" data-followup-goal="Ask for a meeting" aria-pressed="false">Ask for a meeting</button>
+              <button type="button" class="context-chip" data-followup-goal="Send my deck" aria-pressed="false">Send my deck</button>
+              <button type="button" class="context-chip" data-followup-goal="Invite to a demo" aria-pressed="false">Invite to a demo</button>
+              <button type="button" class="context-chip" data-followup-goal="Just say thanks" aria-pressed="false">Just say thanks</button>
+              <button type="button" class="context-chip" data-followup-goal="Introduce Manaswa" aria-pressed="false">Introduce Manaswa</button>
+              <button type="button" class="context-chip" data-followup-goal="Follow up on our chat" aria-pressed="false">Follow up on our chat</button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="field-label" for="followup-specifics">Anything specific to mention?</label>
+            <input
+              type="text"
+              id="followup-specifics"
+              class="text-input"
+              dir="auto"
+              placeholder='e.g., "coffee next Tuesday at DIFC"'
+            >
+          </div>
+
+          <div class="followup-generate-row">
+            <button type="button" id="followup-generate-btn" class="btn btn-primary btn-lg">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path>
+              </svg>
+              <span>Generate</span>
+            </button>
+            <button type="button" id="followup-use-template-btn" class="btn btn-secondary btn-lg">
+              <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path>
+                <path d="M14 2v4a2 2 0 0 0 2 2h4"></path>
+                <path d="M10 9H8"></path>
+                <path d="M16 13H8"></path>
+                <path d="M16 17H8"></path>
+              </svg>
+              <span>Use template</span>
+            </button>
+          </div>
+
+          <div id="followup-template-picker" class="template-picker" hidden></div>
+
+          <div id="followup-loading" class="ask-loading" role="status" aria-live="polite" hidden>
+            <div class="spinner spinner--sm" aria-hidden="true"></div>
+            <span>Drafting follow-up with Gemini…</span>
+          </div>
+
+          <div id="followup-subject-group" class="form-field" hidden>
+            <label class="field-label" for="followup-subject">Subject</label>
+            <input
+              type="text"
+              id="followup-subject"
+              class="text-input"
+              dir="auto"
+              placeholder="Email subject line"
+            >
+          </div>
+
+          <div class="form-field">
+            <div class="counter-header-row">
+              <label class="field-label" for="followup-message" id="followup-message-label">Message</label>
+              <span id="followup-counter" class="followup-counter">0 words • 0 chars</span>
+            </div>
+            <textarea
+              id="followup-message"
+              class="text-input text-area followup-textarea"
+              dir="auto"
+              rows="6"
+              placeholder="Your personalized follow-up message will appear here…"
+            ></textarea>
+          </div>
+
+          <div id="followup-hook-pill" class="followup-hook-pill" hidden></div>
+
+          <div class="followup-refine-wrap">
+            <div class="refine-header-row">
+              <span class="field-label">Refine</span>
+              <button type="button" id="followup-undo-btn" class="btn-text refine-undo-btn" hidden>
+                <svg class="btn-icon btn-icon--xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 14 4 9l5-5"></path>
+                  <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path>
+                </svg>
+                <span>Undo</span>
+              </button>
+            </div>
+            <div class="refine-chips-row" id="followup-refine-bar" role="group" aria-label="Refine current message">
+              <button type="button" class="refine-pill" data-refine="shorter">
+                <svg class="btn-icon btn-icon--xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="6" cy="6" r="3"></circle>
+                  <path d="M8.12 8.12 12 12"></path>
+                  <path d="M20 4 8.12 15.88"></path>
+                  <circle cx="6" cy="18" r="3"></circle>
+                  <path d="M14.8 14.8 20 20"></path>
+                </svg>
+                <span>Shorter</span>
+              </button>
+              <button type="button" class="refine-pill" data-refine="warmer">
+                <svg class="btn-icon btn-icon--xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v2"></path>
+                  <path d="M12 20v2"></path>
+                  <path d="m4.93 4.93 1.41 1.41"></path>
+                  <path d="m17.66 17.66 1.41 1.41"></path>
+                  <path d="M2 12h2"></path>
+                  <path d="M20 12h2"></path>
+                  <path d="m6.34 17.66-1.41 1.41"></path>
+                  <path d="m19.07 4.93-1.41 1.41"></path>
+                </svg>
+                <span>Warmer</span>
+              </button>
+              <button type="button" class="refine-pill" data-refine="formal">
+                <svg class="btn-icon btn-icon--xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                  <rect width="20" height="14" x="2" y="6" rx="2"></rect>
+                </svg>
+                <span>More formal</span>
+              </button>
+              <button type="button" class="refine-pill" data-refine="clear_ask">
+                <svg class="btn-icon btn-icon--xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <circle cx="12" cy="12" r="6"></circle>
+                  <circle cx="12" cy="12" r="2"></circle>
+                </svg>
+                <span>Add a clear ask</span>
+              </button>
+              <button type="button" class="refine-pill" data-refine="translate">
+                <svg class="btn-icon btn-icon--xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m5 8 6 6"></path>
+                  <path d="m4 14 6-6 2-3"></path>
+                  <path d="M2 5h12"></path>
+                  <path d="M7 2h1"></path>
+                  <path d="m22 22-5-10-5 10"></path>
+                  <path d="M14 18h6"></path>
+                </svg>
+                <span>Translate</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" id="followup-save-template-btn" class="btn btn-secondary btn-lg">
+            <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            <span>Save as template</span>
+          </button>
+
+          <div class="followup-actions-grid">
+            <button type="button" id="followup-regenerate-btn" class="btn btn-secondary btn-lg">
+              <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+              </svg>
+              <span>Regenerate</span>
+            </button>
+            <button type="button" id="followup-copy-btn" class="btn btn-secondary btn-lg">
+              <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+              </svg>
+              <span>Copy Text</span>
+            </button>
+            <button type="button" id="followup-whatsapp-btn" class="btn btn-whatsapp btn-lg">
+              <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path>
+              </svg>
+              <span>Send via WhatsApp</span>
+            </button>
+            <button type="button" id="followup-email-btn" class="btn btn-primary btn-lg">
+              <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+              <span>Send via Email</span>
+            </button>
+            <button type="button" id="followup-linkedin-btn" class="btn btn-linkedin btn-lg followup-btn-full">
+              <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+              </svg>
+              <span>Connect on LinkedIn</span>
+            </button>
+          </div>
+
+          <div id="followup-after-connect-group" class="after-connect-box" hidden>
+            <div class="counter-header-row">
+              <label class="field-label notes-highlight-label" for="followup-after-connect">
+                After They Accept (Follow-up)
+              </label>
+              <span id="followup-after-connect-counter" class="followup-counter">0 words</span>
+            </div>
+            <textarea
+              id="followup-after-connect"
+              class="text-input text-area"
+              dir="auto"
+              rows="4"
+              placeholder="Warmer follow-up message to send once your LinkedIn invite is accepted…"
+            ></textarea>
+            <div class="after-connect-actions">
+              <button type="button" id="followup-copy-after-btn" class="btn btn-secondary btn-lg">
+                <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                </svg>
+                <span>Copy After-Connect Message</span>
+              </button>
+              <button type="button" id="followup-message-linkedin-btn" class="btn btn-linkedin btn-lg">
+                <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path>
+                </svg>
+                <span>Message on LinkedIn</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="contest-submit-wrap">
+            <button type="button" id="contest-submit-btn" class="btn btn-gold btn-lg">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                <path d="M4 22h16"></path>
+                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+              </svg>
+              <span>Submit for All Access GITEX Pass</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: Settings -->
+      <section
+        id="screen-settings"
+        class="screen"
+        role="tabpanel"
+        aria-labelledby="tab-settings"
+        hidden
+      >
+        <div class="section-header">
+          <h2 class="section-title">Settings</h2>
+        </div>
+
+        <div class="card settings-card">
+          <div class="settings-card__header">
+            <h3 class="settings-card__title">Gemini API Key</h3>
+            <span id="settings-key-badge" class="key-badge key-badge--missing">Not Saved</span>
+          </div>
+          <p class="settings-card__desc">
+            Your key is stored locally in this browser's <code>localStorage</code> and never sent to any third-party server other than Google's Gemini API.
+          </p>
+
+          <form id="api-key-form" class="settings-form" novalidate>
+            <label class="field-label" for="api-key-input">API Key</label>
+            <div class="input-group">
+              <input
+                type="password"
+                id="api-key-input"
+                class="text-input"
+                placeholder="Paste your Gemini API key (AIza...)"
+                autocomplete="off"
+                spellcheck="false"
+              >
+              <button
+                type="button"
+                id="toggle-key-visibility"
+                class="toggle-visibility-btn"
+                aria-label="Show API key"
+                aria-pressed="false"
+              >
+                Show
+              </button>
+            </div>
+
+            <p class="helper-text">
+              Need a key?
+              <a
+                href="https://aistudio.google.com/apikey"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="external-link"
+              >
+                Get one from Google AI Studio ↗
+              </a>
+            </p>
+
+            <div class="settings-actions">
+              <button type="submit" class="btn btn-primary btn-lg">
+                Save API Key
+              </button>
+              <button type="button" id="clear-key-btn" class="btn btn-secondary btn-lg">
+                Clear
+              </button>
+            </div>
+
+            <p id="settings-feedback" class="form-feedback" role="status" aria-live="polite" hidden></p>
+          </form>
+        </div>
+
+        <div class="card settings-card">
+          <div class="settings-card__header">
+            <h3 class="settings-card__title">🙋‍♂️ About Me (for AI Follow-ups)</h3>
+            <span id="about-me-badge" class="key-badge key-badge--missing">Empty</span>
+          </div>
+          <p class="settings-card__desc">
+            Save your name, company, and GITEX focus so AI Hit Lists and follow-up messages sound like you.
+          </p>
+
+          <form id="about-me-form" class="settings-form" novalidate>
+            <div class="form-field">
+              <label class="field-label" for="about-me-name">My Name</label>
+              <input
+                type="text"
+                id="about-me-name"
+                class="text-input"
+                placeholder="e.g., Alex Morgan"
+              >
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="about-me-title">Title</label>
+              <input
+                type="text"
+                id="about-me-title"
+                class="text-input"
+                placeholder="e.g., Head of Partnerships"
+              >
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="about-me-company-role">My Company &amp; Role</label>
+              <input
+                type="text"
+                id="about-me-company-role"
+                class="text-input"
+                placeholder="e.g., Acme AI"
+              >
+            </div>
+
+            <div class="followup-grid">
+              <div class="form-field">
+                <label class="field-label" for="about-me-phone">Phone</label>
+                <input
+                  type="tel"
+                  id="about-me-phone"
+                  class="text-input"
+                  placeholder="+971 50 123 4567"
+                >
+              </div>
+
+              <div class="form-field">
+                <label class="field-label" for="about-me-whatsapp">WhatsApp</label>
+                <input
+                  type="tel"
+                  id="about-me-whatsapp"
+                  class="text-input"
+                  placeholder="+971 50 123 4567"
+                >
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="about-me-email">Email</label>
+              <input
+                type="email"
+                id="about-me-email"
+                class="text-input"
+                placeholder="alex@company.com"
+              >
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="about-me-linkedin">LinkedIn URL</label>
+              <input
+                type="url"
+                id="about-me-linkedin"
+                class="text-input"
+                placeholder="https://linkedin.com/in/yourname"
+              >
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="about-me-website">Website</label>
+              <input
+                type="url"
+                id="about-me-website"
+                class="text-input"
+                placeholder="https://company.com"
+              >
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="about-me-bio">About me (2 lines)</label>
+              <textarea
+                id="about-me-bio"
+                class="text-input text-area text-area--compact"
+                rows="2"
+                placeholder="Short 2-line intro shown on your digital card…"
+              ></textarea>
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="about-me-input">What I do / What I'm looking for at GITEX</label>
+              <textarea
+                id="about-me-input"
+                class="text-input text-area"
+                rows="3"
+                placeholder="e.g., Helping MENA fintech & banking teams automate fraud detection; looking for pilot partners."
+              ></textarea>
+            </div>
+
+            <div class="voice-settings-divider">
+              <h4 class="voice-settings-heading">🗣️ My Voice &amp; Signatures</h4>
+
+              <div class="form-field">
+                <label class="field-label" for="about-me-writing-style">How I write (paste 1–2 messages you've written)</label>
+                <textarea
+                  id="about-me-writing-style"
+                  class="text-input text-area"
+                  dir="auto"
+                  rows="3"
+                  placeholder="Paste 1–2 real messages you've sent so Gemini matches your phrasing, cadence, and greetings…"
+                ></textarea>
+              </div>
+
+              <div class="followup-grid">
+                <div class="form-field">
+                  <span class="field-label">Style register</span>
+                  <div class="segmented-group segmented-group--2" role="group" aria-label="Writing register">
+                    <button type="button" class="segment-pill segment-pill--active" data-voice-register="casual" aria-pressed="true">
+                      Casual
+                    </button>
+                    <button type="button" class="segment-pill" data-voice-register="formal" aria-pressed="false">
+                      Formal
+                    </button>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <span class="field-label">Use emoji</span>
+                  <div class="segmented-group segmented-group--2" role="group" aria-label="Use emoji">
+                    <button type="button" class="segment-pill segment-pill--active" data-voice-emoji="true" aria-pressed="true">
+                      On
+                    </button>
+                    <button type="button" class="segment-pill" data-voice-emoji="false" aria-pressed="false">
+                      Off
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="field-label" for="about-me-sig-whatsapp">WhatsApp signature</label>
+                <input
+                  type="text"
+                  id="about-me-sig-whatsapp"
+                  class="text-input"
+                  dir="auto"
+                  placeholder="e.g., – Akanksha"
+                >
+              </div>
+
+              <div class="form-field">
+                <label class="field-label" for="about-me-sig-email">Email signature</label>
+                <textarea
+                  id="about-me-sig-email"
+                  class="text-input text-area text-area--compact"
+                  dir="auto"
+                  rows="2"
+                  placeholder="e.g., Best, Akanksha | Manaswa | manaswa.app"
+                ></textarea>
+              </div>
+
+              <div class="form-field">
+                <label class="field-label" for="about-me-sig-linkedin">LinkedIn signature</label>
+                <input
+                  type="text"
+                  id="about-me-sig-linkedin"
+                  class="text-input"
+                  dir="auto"
+                  placeholder="e.g., – Akanksha"
+                >
+              </div>
+            </div>
+
+            <div class="voice-settings-divider">
+              <h4 class="voice-settings-heading">Home Screen Hero</h4>
+
+              <div class="form-field">
+                <label class="field-label" for="about-me-hero-headline">Hero Headline</label>
+                <input
+                  type="text"
+                  id="about-me-hero-headline"
+                  class="text-input"
+                  placeholder="Every conversation, caught."
+                >
+              </div>
+
+              <div class="form-field">
+                <label class="field-label" for="about-me-hero-tagline">Hero Tagline</label>
+                <input
+                  type="text"
+                  id="about-me-hero-tagline"
+                  class="text-input"
+                  placeholder="my voice, my universe · by Akanksha Swarnim"
+                >
+              </div>
+            </div>
+
+            <div class="settings-actions">
+              <button type="submit" class="btn btn-primary btn-lg">
+                Save Profile
+              </button>
+              <button type="button" id="clear-about-me-btn" class="btn btn-secondary btn-lg">
+                Clear
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card settings-card" id="settings-templates-card">
+          <div class="settings-card__header">
+            <h3 class="settings-card__title">My Follow-up Templates</h3>
+            <button type="button" id="settings-new-template-btn" class="btn-text">+ New Template</button>
+          </div>
+          <p class="settings-card__desc">
+            Reuse your best follow-ups offline without calling Gemini. Supports <code>{firstName}</code>, <code>{company}</code>, <code>{whereWeMet}</code>, and <code>{myName}</code>.
+          </p>
+
+          <form id="settings-template-form" class="settings-template-form" hidden novalidate>
+            <div class="followup-grid">
+              <div class="form-field">
+                <label class="field-label" for="template-channel-select">Channel</label>
+                <select id="template-channel-select" class="text-input">
+                  <option value="whatsapp">💬 WhatsApp</option>
+                  <option value="email">✉️ Email</option>
+                  <option value="linkedin">🔗 LinkedIn</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="template-name-input">Template Name</label>
+                <input
+                  type="text"
+                  id="template-name-input"
+                  class="text-input"
+                  placeholder="e.g., Quick Coffee Invite"
+                >
+              </div>
+            </div>
+
+            <div class="form-field" id="template-subject-group" hidden>
+              <label class="field-label" for="template-subject-input">Email Subject</label>
+              <input
+                type="text"
+                id="template-subject-input"
+                class="text-input"
+                dir="auto"
+                placeholder="e.g., Great meeting at {whereWeMet} — {company}"
+              >
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="template-message-input">Message</label>
+              <textarea
+                id="template-message-input"
+                class="text-input text-area"
+                dir="auto"
+                rows="4"
+                placeholder="Hi {firstName}, great meeting you at {whereWeMet}..."
+              ></textarea>
+            </div>
+
+            <div class="form-field" id="template-after-group" hidden>
+              <label class="field-label" for="template-after-input">After They Accept (LinkedIn)</label>
+              <textarea
+                id="template-after-input"
+                class="text-input text-area text-area--compact"
+                dir="auto"
+                rows="3"
+                placeholder="Thanks for connecting {firstName}! Would love to chat about {company}..."
+              ></textarea>
+            </div>
+
+            <div class="settings-actions">
+              <button type="submit" class="btn btn-primary btn-lg">Save Template</button>
+              <button type="button" id="template-cancel-btn" class="btn btn-secondary btn-lg">Cancel</button>
+            </div>
+          </form>
+
+          <p id="settings-templates-empty" class="helper-text">
+            No templates saved yet. Save one from the Follow-up Writer or tap + New Template.
+          </p>
+          <ul id="settings-templates-list" class="templates-list" hidden></ul>
+        </div>
+
+        <div class="card settings-card">
+          <div class="settings-card__header">
+            <h3 class="settings-card__title">Export My Leads</h3>
+          </div>
+          <p class="settings-card__desc">
+            Download all saved leads for Excel/CRM import or directly add them to your phone's Contacts app.
+          </p>
+          <div class="export-actions">
+            <button type="button" id="export-csv-btn" class="btn btn-secondary btn-lg">
+              <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" x2="12" y1="15" y2="3"></line>
+              </svg>
+              <span>Download CSV</span>
+            </button>
+            <button type="button" id="export-vcf-btn" class="btn btn-secondary btn-lg">
+              <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <line x1="19" x2="19" y1="8" y2="14"></line>
+                <line x1="22" x2="16" y1="11" y2="11"></line>
+              </svg>
+              <span>Download vCard (.vcf)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card settings-card danger-card">
+          <div class="settings-card__header">
+            <h3 class="settings-card__title">Data Management</h3>
+          </div>
+          <p class="settings-card__desc">
+            Permanently remove your saved API key, About Me profile, leads, and booth briefings from this browser.
+          </p>
+          <div class="danger-actions">
+            <button type="button" id="settings-clear-demo-btn" class="btn btn-secondary btn-lg" hidden>
+              <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+              </svg>
+              <span>Clear Demo Data</span>
+            </button>
+            <button type="button" id="delete-all-data-btn" class="btn btn-danger-outline btn-lg">
+              <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18"></path>
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+              </svg>
+              <span>Delete All Data</span>
+            </button>
+          </div>
+        </div>
+
+        <footer class="settings-footer">
+          <button type="button" class="manaswa-link" data-manaswa-open>
+            What is Manaswa?
+          </button>
+          <p class="settings-credit">Built by Akanksha · creator of Manaswa</p>
+        </footer>
+      </section>
+
+      <!-- Screen 4: My Card -->
+      <section
+        id="screen-my-card"
+        class="screen"
+        role="tabpanel"
+        aria-labelledby="tab-my-card"
+        hidden
+      >
+        <div class="section-header">
+          <h2 class="section-title">My Card</h2>
+          <button type="button" id="my-card-edit-btn" class="btn-text">Edit in Settings</button>
+        </div>
+
+        <div id="my-card-empty" class="card empty-state" hidden>
+          <div class="empty-state__icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="14" x="3" y="5" rx="2"></rect>
+              <circle cx="9" cy="11" r="2"></circle>
+              <path d="M6 15.5c.8-1.2 2-1.8 3-1.8s2.2.6 3 1.8"></path>
+              <line x1="14" x2="18" y1="10" y2="10"></line>
+              <line x1="14" x2="17" y1="14" y2="14"></line>
+            </svg>
+          </div>
+          <h3 class="empty-state__title">Set up your card</h3>
+          <p class="empty-state__desc">
+            Add your name, contact details, and GITEX focus in Settings to generate your instant shareable QR card.
+          </p>
+          <button type="button" id="my-card-setup-btn" class="btn btn-primary btn-lg">
+            <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span>Go to Settings</span>
+          </button>
+        </div>
+
+        <div id="my-card-content" class="my-card-stack" hidden>
+          <div class="card my-card-profile">
+            <h3 id="my-card-name" class="my-card-name"></h3>
+            <p id="my-card-role" class="my-card-role" hidden></p>
+            <p id="my-card-bio" class="my-card-bio" hidden></p>
+
+            <div id="my-card-pitch-box" class="notes-highlight-box" hidden>
+              <span class="field-label notes-highlight-label">What I'm looking for at GITEX</span>
+              <p id="my-card-pitch" class="my-card-pitch"></p>
+            </div>
+
+            <div id="my-card-links" class="my-card-links" hidden></div>
+          </div>
+
+          <div class="card my-card-qr-card">
+            <div class="qr-toggle-group" role="group" aria-label="QR Code Content">
+              <button type="button" class="segment-pill segment-pill--active" data-qr-mode="vcard" aria-pressed="true">
+                <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                </svg>
+                <span>Save my contact</span>
+              </button>
+              <button type="button" class="segment-pill" data-qr-mode="linkedin" aria-pressed="false">
+                <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+                <span>LinkedIn</span>
+              </button>
+            </div>
+
+            <div class="qr-canvas-wrap">
+              <canvas id="my-card-qr-canvas" class="qr-canvas" width="240" height="240" aria-label="My contact QR code"></canvas>
+              <p id="my-card-qr-note" class="qr-note" hidden></p>
+            </div>
+
+            <button type="button" id="my-card-fullscreen-btn" class="btn btn-secondary btn-lg">
+              <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" x2="14" y1="3" y2="10"></line>
+                <line x1="3" x2="10" y1="21" y2="14"></line>
+              </svg>
+              <span>Show full screen</span>
+            </button>
+          </div>
+
+          <div class="my-card-share-grid">
+            <button type="button" id="my-card-share-btn" class="btn btn-primary btn-lg">
+              <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <line x1="8.59" x2="15.42" y1="13.51" y2="17.49"></line>
+                <line x1="15.41" x2="8.59" y1="6.51" y2="10.49"></line>
+              </svg>
+              <span>Share my card</span>
+            </button>
+            <button type="button" id="my-card-download-vcf-btn" class="btn btn-secondary btn-lg">
+              <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" x2="12" y1="15" y2="3"></line>
+              </svg>
+              <span>Download my .vcf</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Full-screen White QR Overlay -->
+    <div id="my-card-fullscreen" class="qr-fullscreen" role="dialog" aria-modal="true" aria-label="Full-screen QR Code" hidden>
+      <button type="button" id="my-card-fullscreen-close" class="qr-fullscreen__close" aria-label="Close full-screen QR">
+        Close
+      </button>
+      <div class="qr-fullscreen__inner">
+        <canvas id="my-card-fullscreen-canvas" class="qr-fullscreen__canvas" width="320" height="320"></canvas>
+        <h2 id="my-card-fullscreen-name" class="qr-fullscreen__name"></h2>
+        <p id="my-card-fullscreen-sub" class="qr-fullscreen__sub"></p>
+      </div>
+    </div>
+
+    <!-- Memory Photo Picker Bottom Sheet -->
+    <div id="memory-picker-backdrop" class="memory-sheet-backdrop" hidden>
+      <div class="memory-sheet" role="dialog" aria-modal="true" aria-labelledby="memory-picker-title">
+        <div class="memory-sheet__header">
+          <h3 id="memory-picker-title" class="memory-sheet__title">Add Memory Photo</h3>
+          <button type="button" id="memory-picker-close" class="btn-text">Cancel</button>
+        </div>
+        <p class="memories-privacy-note">Ask before taking someone's photo. Stored only on this device.</p>
+
+        <div class="memory-picker-options">
+          <label class="btn btn-secondary btn-lg file-trigger" for="memory-selfie-input">
+            <input type="file" id="memory-selfie-input" class="visually-hidden" accept="image/*" capture="user">
+            <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>Selfie together</span>
+          </label>
+
+          <label class="btn btn-secondary btn-lg file-trigger" for="memory-booth-input">
+            <input type="file" id="memory-booth-input" class="visually-hidden" accept="image/*" capture="environment">
+            <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path>
+              <path d="M10 6h4"></path>
+              <path d="M10 10h4"></path>
+              <path d="M10 14h4"></path>
+            </svg>
+            <span>Booth photo</span>
+          </label>
+
+          <label class="btn btn-secondary btn-lg file-trigger" for="memory-gallery-input">
+            <input type="file" id="memory-gallery-input" class="visually-hidden" accept="image/*">
+            <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+              <circle cx="9" cy="9" r="2"></circle>
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+            </svg>
+            <span>From gallery</span>
+          </label>
+
+          <button type="button" id="memory-use-booth-btn" class="btn btn-primary btn-lg" hidden>
+            <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path>
+              <path d="M10 6h4"></path>
+              <path d="M10 10h4"></path>
+            </svg>
+            <span>Use booth photo from Booth Scout</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full-screen Memory Photo Lightbox -->
+    <div id="memory-lightbox" class="memory-lightbox" role="dialog" aria-modal="true" aria-label="Memory Photo Viewer" hidden>
+      <div class="memory-lightbox__bar">
+        <span id="memory-lightbox-meta" class="memory-lightbox__meta"></span>
+        <div class="memory-lightbox__actions">
+          <button type="button" id="memory-lightbox-delete" class="btn btn-danger-outline memory-lightbox__btn">
+            <svg class="btn-icon btn-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18"></path>
+              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+            </svg>
+            <span>Delete</span>
+          </button>
+          <button type="button" id="memory-lightbox-close" class="btn btn-secondary memory-lightbox__btn">
+            Close
+          </button>
+        </div>
+      </div>
+      <img id="memory-lightbox-img" class="memory-lightbox__img" alt="Lead memory photo">
+    </div>
+
+    <!-- Full-screen Manaswa Deep Space Overlay (shown while Gemini processes) -->
+    <div id="manaswa-overlay" class="manaswa-overlay" role="status" aria-live="polite" hidden>
+      <div class="manaswa-bokeh" aria-hidden="true">
+        <span class="bokeh-orb bokeh-orb--1"></span>
+        <span class="bokeh-orb bokeh-orb--2"></span>
+        <span class="bokeh-orb bokeh-orb--3"></span>
+        <span class="bokeh-orb bokeh-orb--4"></span>
+        <span class="bokeh-orb bokeh-orb--5"></span>
+      </div>
+
+      <div class="manaswa-overlay__content">
+        <div class="manaswa-emblem">
+          <div class="manaswa-ring" aria-hidden="true">
+            <span class="manaswa-rec-dot"></span>
+          </div>
+          <img
+            src="brand/manaswa-logo.png"
+            alt="Manaswa galaxy logo"
+            class="manaswa-logo"
+            width="96"
+            height="96"
+          >
+        </div>
+
+        <div class="manaswa-wordmark">MANASWA</div>
+        <div class="manaswa-tagline">my voice, my universe</div>
+
+        <p id="manaswa-overlay-status" class="manaswa-status">Reading card with Gemini AI…</p>
+        <p id="manaswa-rotating-line" class="manaswa-rotating-line">Every connection starts with a conversation</p>
+      </div>
+    </div>
+
+    <!-- Manaswa Dark Bottom Sheet -->
+    <div id="manaswa-sheet-backdrop" class="manaswa-sheet-backdrop" hidden>
+      <div
+        id="manaswa-sheet"
+        class="manaswa-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="manaswa-sheet-title"
+      >
+        <button type="button" id="manaswa-sheet-close" class="manaswa-sheet__close" aria-label="Close">
+          ✕
+        </button>
+
+        <img
+          src="brand/manaswa-logo.png"
+          alt="Manaswa galaxy logo"
+          class="manaswa-sheet__logo"
+          width="72"
+          height="72"
+        >
+        <h2 id="manaswa-sheet-title" class="manaswa-wordmark manaswa-wordmark--sm">MANASWA</h2>
+        <p class="manaswa-tagline">my voice, my universe</p>
+        <p class="manaswa-sheet__desc">
+          A private, on-device voice journal that maps your emotional universe. Nothing you say ever leaves your device.
+        </p>
+        <a
+          href="https://manaswa.app"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="manaswa-sheet__cta"
+        >
+          Visit manaswa.app ↗
+        </a>
+      </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Frosted Bottom Tab Navigation -->
+    <nav class="bottom-nav" role="tablist" aria-label="Main navigation">
+      <button
+        type="button"
+        id="tab-scan"
+        class="bottom-nav__item bottom-nav__item--active"
+        role="tab"
+        aria-selected="true"
+        aria-controls="screen-scan"
+        data-screen="scan"
+      >
+        <span class="bottom-nav__icon-wrap">
+          <svg class="bottom-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+            <circle cx="12" cy="13" r="3"></circle>
+          </svg>
+        </span>
+        <span class="bottom-nav__label">Scan</span>
+      </button>
+
+      <button
+        type="button"
+        id="tab-leads"
+        class="bottom-nav__item"
+        role="tab"
+        aria-selected="false"
+        aria-controls="screen-leads"
+        data-screen="leads"
+      >
+        <span class="bottom-nav__icon-wrap">
+          <svg class="bottom-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span id="nav-leads-badge" class="nav-badge" hidden>0</span>
+        </span>
+        <span class="bottom-nav__label">My Leads</span>
+      </button>
+
+      <button
+        type="button"
+        id="tab-my-card"
+        class="bottom-nav__item"
+        role="tab"
+        aria-selected="false"
+        aria-controls="screen-my-card"
+        data-screen="my-card"
+      >
+        <span class="bottom-nav__icon-wrap">
+          <svg class="bottom-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="14" x="3" y="5" rx="2"></rect>
+            <circle cx="9" cy="11" r="2"></circle>
+            <path d="M6 15.5c.8-1.2 2-1.8 3-1.8s2.2.6 3 1.8"></path>
+            <line x1="14" x2="18" y1="10" y2="10"></line>
+            <line x1="14" x2="17" y1="14" y2="14"></line>
+          </svg>
+        </span>
+        <span class="bottom-nav__label">My Card</span>
+      </button>
+
+      <button
+        type="button"
+        id="tab-settings"
+        class="bottom-nav__item"
+        role="tab"
+        aria-selected="false"
+        aria-controls="screen-settings"
+        data-screen="settings"
+      >
+        <span class="bottom-nav__icon-wrap">
+          <svg class="bottom-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </span>
+        <span class="bottom-nav__label">Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="vendor/qrcode.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
